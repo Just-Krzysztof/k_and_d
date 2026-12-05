@@ -11,6 +11,12 @@ const nextConfig: NextConfig = {
       permanent: false,
     }];
   },
+  headers() {
+    return [{
+      source: "/:path*",
+      headers: [{ key: "X-Robots-Tag", value: "noindex" }],
+    }];
+  },
 };
 
 export default nextConfig;
