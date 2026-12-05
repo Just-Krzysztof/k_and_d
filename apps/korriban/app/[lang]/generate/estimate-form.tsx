@@ -27,20 +27,45 @@ export function EstimateForm({ locale, labels }: { locale: Locale; labels: Label
   const hydrateDraft = useEstimateStore((state) => state.hydrateDraft);
   const [preview, setPreview] = useState(false);
   const [errors, setErrors] = useState<Errors>({});
+  const [collapsedCategories, setCollapsedCategories] = useState(() => new Set<string>());
+  const [focusTarget, setFocusTarget] = useState<{ id: string }>();
 
   useEffect(() => {
     hydrateDraft();
   }, [hydrateDraft]);
 
+  useEffect(() => {
+    if (focusTarget) document.getElementById(focusTarget.id)?.focus();
+  }, [focusTarget]);
+
   const actions = useEstimateEditor(() => setErrors({}));
+
+  function toggleCategory(id: string) {
+    setCollapsedCategories((current) => {
+      const next = new Set(current);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+  }
+
+  function addTask(categoryId: string, afterTaskId?: string) {
+    const taskId = actions.addTask(categoryId, afterTaskId);
+    setFocusTarget({ id: `task-${taskId}-name` });
+  }
 
   function handlePreview(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const nextErrors = validateDraft(draft, labels);
+    const { errors: nextErrors, invalidCategoryIds } = validateDraft(draft, labels);
     setErrors(nextErrors);
-    if (Object.keys(nextErrors).length) {
-      const firstId = Object.keys(nextErrors)[0];
-      requestAnimationFrame(() => document.getElementById(firstId)?.focus());
+    const [firstId] = Object.keys(nextErrors);
+    if (firstId) {
+      setCollapsedCategories((current) => {
+        const next = new Set(current);
+        invalidCategoryIds.forEach((id) => next.delete(id));
+        return next;
+      });
+      setFocusTarget({ id: firstId });
       return;
     }
     setPreview(true);
@@ -50,17 +75,27 @@ export function EstimateForm({ locale, labels }: { locale: Locale; labels: Label
   if (!ready) return <p className="text-sm text-muted-foreground" aria-live="polite">…</p>;
   if (preview) return <EstimatePreview draft={draft} locale={locale} labels={labels} onBack={() => setPreview(false)} />;
 
+  const navigationActions = (
+    <div className="flex flex-wrap gap-2">
+      <Link href={`/${locale}`} className={cn(buttonVariants({ variant: "outline" }))}>{labels.backHome}</Link>
+      <Button type="submit">{labels.preview}</Button>
+    </div>
+  );
+
   return (
     <form onSubmit={handlePreview} noValidate className="flex flex-col gap-6">
+      <div className="flex justify-end">{navigationActions}</div>
       <EstimateDetailsFields draft={draft} labels={labels} errors={errors} changeDraft={actions.changeDraft} />
 
       {draft.categories.map((category, index) => (
         <EstimateCategoryFields key={category.id} category={category} index={index} count={draft.categories.length}
           draft={draft} locale={locale} labels={labels} errors={errors}
-          actions={actions} />
+          actions={actions} expanded={!collapsedCategories.has(category.id)}
+          onToggle={() => toggleCategory(category.id)} onAddTask={addTask} />
       ))}
-      {errors.categories && <FieldError id="categories">{errors.categories}</FieldError>}
-      <Button type="button" variant="secondary" onClick={actions.addCategory}>
+      {errors.categories && <FieldError id="categories-error">{errors.categories}</FieldError>}
+      <Button id="categories" type="button" variant="secondary" aria-describedby={errors.categories ? "categories-error" : undefined}
+        onClick={actions.addCategory}>
         <Plus />{labels.addCategory}
       </Button>
 
@@ -72,10 +107,7 @@ export function EstimateForm({ locale, labels }: { locale: Locale; labels: Label
         <div className="text-sm text-muted-foreground" role="status">
           {storageError ? <FieldError>{labels.storageError}</FieldError> : labels.savedLocally}
         </div>
-        <div className="flex gap-2">
-          <Link href={`/${locale}`} className={cn(buttonVariants({ variant: "outline" }))}>{labels.backHome}</Link>
-          <Button type="submit">{labels.preview}</Button>
-        </div>
+        {navigationActions}
       </div>
     </form>
   );

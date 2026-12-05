@@ -1,6 +1,7 @@
 "use client";
 
 import dynamic from "next/dynamic";
+import { cn } from "cn";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import type { Locale } from "@/i18n/config";
@@ -40,11 +41,11 @@ export function EstimatePreview({ draft, locale, labels, onBack }: {
           <Card key={category.id}>
             <CardHeader><CardTitle>{category.name.trim()}</CardTitle></CardHeader>
             <CardContent className="flex flex-col gap-4">
-              {category.tasks.map((task) => {
+              {category.tasks.map((task, index) => {
                 const min = parseNonNegativeDecimal(task.minHours) ?? 0;
                 const max = parseNonNegativeDecimal(task.maxHours) ?? 0;
                 return (
-                  <div key={task.id} className="grid gap-2 border-b border-border pb-4 last:border-0 last:pb-0 sm:grid-cols-[minmax(0,1fr)_auto]">
+                  <div key={task.id} className={cn("grid gap-2 sm:grid-cols-[minmax(0,1fr)_auto]", index < category.tasks.length - 1 && "border-b border-border pb-4")}>
                     <div>
                       <p className="font-medium">{task.name.trim()}</p>
                       {task.description.trim() && <p className="whitespace-pre-wrap text-sm text-muted-foreground">{task.description.trim()}</p>}

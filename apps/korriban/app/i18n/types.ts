@@ -27,6 +27,7 @@ export type Dictionary = {
     maxHours: string;
     addCategory: string;
     addTask: string;
+    insertTaskAfter: string;
     removeCategory: string;
     removeTask: string;
     moveUp: string;

@@ -29,6 +29,7 @@ const dictionary: Dictionary = {
     maxHours: "To (hours)",
     addCategory: "Add category",
     addTask: "Add task",
+    insertTaskAfter: "Add task after task",
     removeCategory: "Remove category",
     removeTask: "Remove task",
     moveUp: "Move up",

@@ -19,7 +19,9 @@ export function EstimatePdfCategory({ category, draft, locale, labels }: {
   return (
     <View style={pdfStyles.section}>
       <View wrap={false}>
-        <Text style={pdfStyles.sectionTitle}>{category.name.trim()}</Text>
+        <View style={pdfStyles.sectionHeader}>
+          <Text style={pdfStyles.sectionTitle}>{category.name.trim()}</Text>
+        </View>
         {category.tasks[0] && <EstimatePdfTask task={category.tasks[0]} rate={rate} draft={draft} locale={locale} labels={labels} />}
       </View>
       {category.tasks.slice(1).map((task) => (

@@ -29,6 +29,7 @@ const dictionary: Dictionary = {
     maxHours: "Do (godz.)",
     addCategory: "Dodaj kategorię",
     addTask: "Dodaj zadanie",
+    insertTaskAfter: "Dodaj zadanie po zadaniu",
     removeCategory: "Usuń kategorię",
     removeTask: "Usuń zadanie",
     moveUp: "Przenieś wyżej",

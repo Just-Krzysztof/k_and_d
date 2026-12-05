@@ -25,8 +25,24 @@ export function useEstimateEditor(onChange: () => void) {
     onChange();
   }
 
+  function addTask(categoryId: string, afterTaskId?: string) {
+    const task = newTask();
+    changeDraft((current) => ({
+      ...current,
+      categories: current.categories.map((category) => {
+        if (category.id !== categoryId) return category;
+        const { tasks } = category;
+        const position = afterTaskId === undefined ? tasks.length : tasks.findIndex((item) => item.id === afterTaskId) + 1;
+        if (afterTaskId !== undefined && position === 0) return category;
+        return { ...category, tasks: [...tasks.slice(0, position), task, ...tasks.slice(position)] };
+      }),
+    }));
+    return task.id;
+  }
+
   return {
     changeDraft,
+    addTask,
     addCategory: () => changeDraft((current) => ({ ...current, categories: [...current.categories, newCategory()] })),
     updateCategory: (id: string, patch: Partial<EstimateCategory>) => changeDraft((current) => ({
       ...current, categories: current.categories.map((item) => item.id === id ? { ...item, ...patch } : item),
@@ -36,10 +52,6 @@ export function useEstimateEditor(onChange: () => void) {
     })),
     moveCategory: (index: number, direction: -1 | 1) => changeDraft((current) => ({
       ...current, categories: move(current.categories, index, direction),
-    })),
-    addTask: (categoryId: string) => changeDraft((current) => ({
-      ...current, categories: current.categories.map((item) => item.id === categoryId
-        ? { ...item, tasks: [...item.tasks, newTask()] } : item),
     })),
     updateTask: (categoryId: string, taskId: string, patch: Partial<EstimateTask>) => changeDraft((current) => ({
       ...current, categories: current.categories.map((category) => category.id === categoryId
