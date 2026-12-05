@@ -20,6 +20,8 @@ const dictionary: Dictionary = {
     defaultRate: "Default hourly rate",
     category: "Category",
     categoryName: "Category name",
+    goToCategory: "Go to category",
+    scrollToTop: "Back to top",
     categoryRate: "Category rate",
     categoryRateHint: "Leave empty to use the default rate",
     task: "Task",

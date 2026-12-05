@@ -18,6 +18,8 @@ export type Dictionary = {
     defaultRate: string;
     category: string;
     categoryName: string;
+    goToCategory: string;
+    scrollToTop: string;
     categoryRate: string;
     categoryRateHint: string;
     task: string;

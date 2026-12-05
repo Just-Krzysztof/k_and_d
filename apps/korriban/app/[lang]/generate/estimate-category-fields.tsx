@@ -31,12 +31,13 @@ export function EstimateCategoryFields({ category, index, count, draft, locale, 
   const showSubtotal = !expanded && totals !== null && category.tasks.length > 0;
 
   return (
-    <Card>
-      <CardHeader className={`flex flex-row items-center justify-between gap-2 ${showSubtotal ? "max-[420px]:flex-wrap" : ""}`}>
+    <Card data-estimate-category={category.id} data-estimate-category-expanded={expanded}>
+      <CardHeader data-estimate-category-header
+        className={`flex flex-row items-center justify-between gap-2 ${showSubtotal ? "max-[420px]:flex-wrap" : ""}`}>
         <CardTitle className={`flex min-w-0 flex-1 items-center justify-between gap-2 ${showSubtotal ? "max-[420px]:basis-full" : ""}`}>
-          <Button type="button" variant="ghost" onClick={onToggle} aria-expanded={expanded} aria-controls={panelId}
+          <Button id={`category-${category.id}-toggle`} type="button" variant="ghost" onClick={onToggle} aria-expanded={expanded} aria-controls={panelId}
             aria-describedby={showSubtotal ? subtotalId : undefined}
-            className="h-auto min-h-9 min-w-0 flex-1 justify-start rounded-lg px-1 py-1.5 text-left text-base wrap-anywhere whitespace-normal">
+            className="h-auto min-h-9 min-w-0 flex-1 scroll-mt-4 justify-start rounded-lg px-1 py-1.5 text-left text-base wrap-anywhere whitespace-normal">
             {expanded ? <ChevronDown aria-hidden="true" /> : <ChevronRight aria-hidden="true" />}
             {title}
           </Button>

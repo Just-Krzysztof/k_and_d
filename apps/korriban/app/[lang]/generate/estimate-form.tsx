@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { Plus } from "lucide-react";
 import { Button, buttonVariants } from "@/components/ui/button";
@@ -12,6 +12,7 @@ import { cn } from "cn";
 import { calculateEstimateTotals } from "@/lib/estimate-draft";
 import { useEstimateStore } from "@/lib/estimate-store";
 import { EstimateCategoryFields } from "./estimate-category-fields";
+import { EstimateCategoryIndicator } from "./estimate-category-indicator";
 import { EstimateDetailsFields } from "./estimate-details-fields";
 import { EstimatePreview } from "./estimate-preview";
 import { EstimateTotalsView } from "./estimate-totals";
@@ -29,6 +30,7 @@ export function EstimateForm({ locale, labels }: { locale: Locale; labels: Label
   const [errors, setErrors] = useState<Errors>({});
   const [collapsedCategories, setCollapsedCategories] = useState(() => new Set<string>());
   const [focusTarget, setFocusTarget] = useState<{ id: string }>();
+  const formRef = useRef<HTMLFormElement>(null);
 
   useEffect(() => {
     hydrateDraft();
@@ -83,32 +85,35 @@ export function EstimateForm({ locale, labels }: { locale: Locale; labels: Label
   );
 
   return (
-    <form onSubmit={handlePreview} noValidate className="flex flex-col gap-6">
-      <div className="flex justify-end">{navigationActions}</div>
-      <EstimateDetailsFields draft={draft} labels={labels} errors={errors} changeDraft={actions.changeDraft} />
+    <>
+      <form ref={formRef} onSubmit={handlePreview} noValidate className="flex flex-col gap-6">
+        <div className="flex justify-end">{navigationActions}</div>
+        <EstimateDetailsFields draft={draft} labels={labels} errors={errors} changeDraft={actions.changeDraft} />
 
-      {draft.categories.map((category, index) => (
-        <EstimateCategoryFields key={category.id} category={category} index={index} count={draft.categories.length}
-          draft={draft} locale={locale} labels={labels} errors={errors}
-          actions={actions} expanded={!collapsedCategories.has(category.id)}
-          onToggle={() => toggleCategory(category.id)} onAddTask={addTask} />
-      ))}
-      {errors.categories && <FieldError id="categories-error">{errors.categories}</FieldError>}
-      <Button id="categories" type="button" variant="secondary" aria-describedby={errors.categories ? "categories-error" : undefined}
-        onClick={actions.addCategory}>
-        <Plus />{labels.addCategory}
-      </Button>
+        {draft.categories.map((category, index) => (
+          <EstimateCategoryFields key={category.id} category={category} index={index} count={draft.categories.length}
+            draft={draft} locale={locale} labels={labels} errors={errors}
+            actions={actions} expanded={!collapsedCategories.has(category.id)}
+            onToggle={() => toggleCategory(category.id)} onAddTask={addTask} />
+        ))}
+        {errors.categories && <FieldError id="categories-error">{errors.categories}</FieldError>}
+        <Button id="categories" type="button" variant="secondary" aria-describedby={errors.categories ? "categories-error" : undefined}
+          onClick={actions.addCategory}>
+          <Plus />{labels.addCategory}
+        </Button>
 
-      <Card>
-        <CardHeader><CardTitle>{labels.summary}</CardTitle></CardHeader>
-        <CardContent><EstimateTotalsView totals={calculateEstimateTotals(draft)} draft={draft} locale={locale} labels={labels} /></CardContent>
-      </Card>
-      <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
-        <div className="text-sm text-muted-foreground" role="status">
-          {storageError ? <FieldError>{labels.storageError}</FieldError> : labels.savedLocally}
+        <Card>
+          <CardHeader><CardTitle>{labels.summary}</CardTitle></CardHeader>
+          <CardContent><EstimateTotalsView totals={calculateEstimateTotals(draft)} draft={draft} locale={locale} labels={labels} /></CardContent>
+        </Card>
+        <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
+          <div className="text-sm text-muted-foreground" role="status">
+            {storageError ? <FieldError>{labels.storageError}</FieldError> : labels.savedLocally}
+          </div>
+          {navigationActions}
         </div>
-        {navigationActions}
-      </div>
-    </form>
+      </form>
+      <EstimateCategoryIndicator formRef={formRef} draft={draft} locale={locale} labels={labels} />
+    </>
   );
 }

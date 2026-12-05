@@ -20,6 +20,8 @@ const dictionary: Dictionary = {
     defaultRate: "Domyślna stawka godzinowa",
     category: "Kategoria",
     categoryName: "Nazwa kategorii",
+    goToCategory: "Przejdź do kategorii",
+    scrollToTop: "Wróć na górę strony",
     categoryRate: "Stawka kategorii",
     categoryRateHint: "Puste pole oznacza stawkę domyślną",
     task: "Zadanie",
