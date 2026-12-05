@@ -1,35 +1,38 @@
-# brewStudio
+# k_and_d monorepo
 
-A bilingual digital product studio website built with Next.js App Router.
+This repository contains two independent Next.js applications managed by a pnpm workspace:
 
-## Development
+| Application | Directory | Development URL |
+| --- | --- | --- |
+| Studio website | `apps/web` | http://localhost:3000 |
+| Korriban | `apps/korriban` | http://localhost:3001 |
+
+## Setup
+
+Use Node.js 22 and pnpm 10.33.2 (the version declared in `package.json`). Install dependencies from the repository root:
 
 ```bash
-npm install
-npm run dev
+corepack pnpm install --frozen-lockfile
 ```
 
-The repository also includes a pnpm lockfile. To install its exact dependency versions, use `pnpm install --frozen-lockfile`.
+Run both apps, or one app at a time:
 
 ```bash
-npm run lint
-npm test
-npm run build
-npm run start
+corepack pnpm dev
+corepack pnpm dev:web
+corepack pnpm dev:korriban
 ```
 
-Production builds download the configured Google fonts and require network access.
+Run checks from the root:
 
-## Languages and URLs
+```bash
+corepack pnpm lint
+corepack pnpm build
+corepack pnpm test
+```
 
-- `/en` and `/pl` are independent, statically rendered home pages.
-- Services use English route names in both languages: `/{locale}/services/web-applications`, `/{locale}/services/saas-platforms`, and `/{locale}/services/process-automation`.
-- Only `/` negotiates language from the highest-priority `Accept-Language` preference. Polish selects `/pl`; every other language, an absent preference, or a wildcard selects `/en`.
-- Explicit language URLs are never redirected based on browser preferences. The header language selector keeps the current service page when switching languages.
-- Existing `/uslugi/...` URLs permanently redirect to their corresponding Polish pages. Query parameters are preserved.
+The web integration test needs a production server on port 3011. Start it with `corepack pnpm --filter web exec next start -p 3011`, then run `corepack pnpm test:integration`. Set `SITE_TEST_URL` to override the test URL.
 
-Component and function names, route segments and source copy are English. Polish translations are maintained in `src/lib/translations/pl.json`; `src/lib/i18n.ts` translates English source copy and shared content. Business contact details and the studio name are shared between languages.
+Keep application environment files in their application directories, for example `apps/korriban/.env.local`. They are ignored by Git.
 
-Each page has a self-referencing canonical, reciprocal `en`/`pl` hreflang links, an English `x-default`, translated metadata and structured data. The sitemap includes all eight localized pages. Search engines choose which language version to display; an incoming request does not reliably expose the language of a search query.
-
-For HTTP and generated SEO checks, start a production server on port 3011 and run `npm run test:integration`. Override the server URL with `SITE_TEST_URL` if needed.
+See the READMEs in each application for application-specific details.
