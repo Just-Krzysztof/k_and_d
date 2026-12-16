@@ -1,21 +1,34 @@
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/types";
 import type { EstimateDraft, EstimateTotals } from "@/lib/estimate-draft";
-import { formatHours, formatMoney } from "./estimate-format";
+import { formatEstimateCost, formatEstimateHours } from "./estimate-format";
 
-type Labels = Dictionary["generator"];
+type EstimateTotalsProps = {
+  totals: EstimateTotals | null;
+  draft: EstimateDraft;
+  locale: Locale;
+  labels: Dictionary["generator"];
+};
 
-export function EstimateTotalsView({ totals, draft, locale, labels }: {
-  totals: EstimateTotals | null; draft: EstimateDraft; locale: Locale; labels: Labels;
-}) {
+export function EstimateSummary(props: EstimateTotalsProps) {
+  return (
+    <Card>
+      <CardHeader><CardTitle>{props.labels.summary}</CardTitle></CardHeader>
+      <CardContent><EstimateTotalsView {...props} /></CardContent>
+    </Card>
+  );
+}
+
+export function EstimateTotalsView({ totals, draft, locale, labels }: EstimateTotalsProps) {
   if (!totals) return <p className="text-sm text-muted-foreground">{labels.waitingForNumbers}</p>;
   return (
     <div className="grid gap-2 sm:grid-cols-2">
       <p className="text-sm text-muted-foreground">
-        {formatHours(totals.minHours, locale)}–{formatHours(totals.maxHours, locale)} {labels.hours}
+        {formatEstimateHours(totals.minHours, totals.maxHours, draft, locale, labels)}
       </p>
       <p className="font-semibold sm:text-right">
-        {formatMoney(totals.minCost, draft, locale)} – {formatMoney(totals.maxCost, draft, locale)}
+        {formatEstimateCost(totals.minCost, totals.maxCost, draft, locale)}
       </p>
     </div>
   );

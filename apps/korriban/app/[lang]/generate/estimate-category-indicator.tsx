@@ -2,7 +2,7 @@ import { useEffect, useState, type RefObject } from "react";
 import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/types";
 import { calculateCategoryTotals, type EstimateDraft } from "@/lib/estimate-draft";
-import { formatMoney } from "./estimate-format";
+import { formatEstimateCost } from "./estimate-format";
 
 const indicatorTop = 12;
 
@@ -69,7 +69,7 @@ export function EstimateCategoryIndicator({ formRef, draft, locale, labels }: {
   if (!category) return null;
 
   const title = category.name.trim() || `${labels.category} ${index + 1}`;
-  const totals = category.tasks.length ? calculateCategoryTotals(category, draft.hourlyRate) : null;
+  const totals = category.tasks.length ? calculateCategoryTotals(category, draft) : null;
 
   function goToCategory() {
     const heading = document.getElementById(`category-${category.id}-toggle`);
@@ -87,7 +87,7 @@ export function EstimateCategoryIndicator({ formRef, draft, locale, labels }: {
         <span className="min-w-0 flex-auto font-medium wrap-anywhere">{title}</span>
         {totals && (
           <span className="ml-auto max-w-full text-right text-muted-foreground wrap-anywhere tabular-nums">
-            {formatMoney(totals.minCost, draft, locale)} – {formatMoney(totals.maxCost, draft, locale)}
+            {formatEstimateCost(totals.minCost, totals.maxCost, draft, locale)}
           </span>
         )}
       </button>

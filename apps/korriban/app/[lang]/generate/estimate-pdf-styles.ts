@@ -23,6 +23,7 @@ export const pdfStyles = StyleSheet.create({
   taskHours: { color: "#697386", marginBottom: 3 },
   taskCost: { fontWeight: 700 },
   subtotal: { backgroundColor: categoryBackground, paddingHorizontal: categoryInset, paddingVertical: 8 },
+  topSummary: { backgroundColor: categoryBackground, borderWidth: 1, borderColor: categoryBorder, padding: categoryInset, marginBottom: 16 },
   summary: { marginTop: 8, paddingTop: 14, borderTopWidth: 2, borderTopColor: "#252a34" },
   totalsLabel: { fontWeight: 700, marginBottom: 6 },
   totalsRow: { flexDirection: "row", justifyContent: "space-between", gap: 12 },

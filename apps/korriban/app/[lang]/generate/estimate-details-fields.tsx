@@ -4,7 +4,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import type { Dictionary } from "@/i18n/types";
-import type { EstimateDraft } from "@/lib/estimate-draft";
+import { changeEstimateType, type EstimateDraft, type EstimateType } from "@/lib/estimate-draft";
 import type { Errors } from "./estimate-validation";
 
 type Labels = Dictionary["generator"];
@@ -15,6 +15,8 @@ export function EstimateDetailsFields({ draft, labels, errors, changeDraft }: {
   errors: Errors;
   changeDraft: (update: (current: EstimateDraft) => EstimateDraft) => void;
 }) {
+  const estimateTypes = { range: labels.rangeEstimate, fixed: labels.fixedEstimate };
+
   return (
       <Card>
         <CardHeader>
@@ -35,6 +37,18 @@ export function EstimateDetailsFields({ draft, labels, errors, changeDraft }: {
               aria-describedby={errors.description ? "description-error" : undefined}
               onChange={(event) => changeDraft((current) => ({ ...current, description: event.target.value }))} />
             {errors.description && <FieldError id="description-error">{errors.description}</FieldError>}
+          </Field>
+          <Field className="sm:col-span-2">
+            <FieldLabel htmlFor="estimateType">{labels.estimateType}</FieldLabel>
+            <Select<EstimateType> value={draft.estimateType} items={estimateTypes} onValueChange={(value) => {
+              if (value !== null) changeDraft((current) => changeEstimateType(current, value));
+            }}>
+              <SelectTrigger id="estimateType" className="w-full"><SelectValue /></SelectTrigger>
+              <SelectContent>
+                <SelectItem value="range">{estimateTypes.range}</SelectItem>
+                <SelectItem value="fixed">{estimateTypes.fixed}</SelectItem>
+              </SelectContent>
+            </Select>
           </Field>
           <Field>
             <FieldLabel htmlFor="currency">{labels.currency}</FieldLabel>

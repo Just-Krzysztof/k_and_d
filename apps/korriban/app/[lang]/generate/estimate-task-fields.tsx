@@ -5,8 +5,8 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/types";
-import { parseNonNegativeDecimal, type EstimateDraft, type EstimateTask } from "@/lib/estimate-draft";
-import { formatMoney } from "./estimate-format";
+import { parseNonNegativeDecimal, parseTaskHours, type EstimateDraft, type EstimateTask } from "@/lib/estimate-draft";
+import { formatEstimateCost } from "./estimate-format";
 import type { Errors } from "./estimate-validation";
 import type { EstimateEditorActions } from "./use-estimate-editor";
 
@@ -18,9 +18,9 @@ export function EstimateTaskFields({ task, index, count, categoryId, draft, loca
   actions: EstimateEditorActions;
 }) {
   const rate = parseNonNegativeDecimal(draft.categories.find((item) => item.id === categoryId)?.hourlyRate.trim() || draft.hourlyRate);
-  const min = parseNonNegativeDecimal(task.minHours);
-  const max = parseNonNegativeDecimal(task.maxHours);
-  const validRange = rate !== null && min !== null && max !== null && max >= min;
+  const { min, max } = parseTaskHours(task, draft.estimateType);
+  const showCost = rate !== null && min !== null && max !== null && max >= min;
+  const fixedHours = draft.estimateType === "fixed";
   const nameId = `task-${task.id}-name`;
   const minId = `task-${task.id}-min`;
   const maxId = `task-${task.id}-max`;
@@ -51,24 +51,26 @@ export function EstimateTaskFields({ task, index, count, categoryId, draft, loca
           <Textarea id={`task-${task.id}-description`} value={task.description} maxLength={500} rows={2}
             onChange={(event) => actions.updateTask(categoryId, task.id, { description: event.target.value })} />
         </Field>
-        <Field data-invalid={Boolean(errors[minId])}>
-          <FieldLabel htmlFor={minId}>{labels.minHours}</FieldLabel>
+        <Field data-invalid={Boolean(errors[minId])} className={fixedHours ? "sm:col-span-2" : undefined}>
+          <FieldLabel htmlFor={minId}>{fixedHours ? labels.fixedHours : labels.minHours}</FieldLabel>
           <Input id={minId} value={task.minHours} inputMode="decimal" required aria-invalid={Boolean(errors[minId])}
             aria-describedby={errors[minId] ? `${minId}-error` : undefined}
             onChange={(event) => actions.updateTask(categoryId, task.id, { minHours: event.target.value })} />
           {errors[minId] && <FieldError id={`${minId}-error`}>{errors[minId]}</FieldError>}
         </Field>
-        <Field data-invalid={Boolean(errors[maxId])}>
-          <FieldLabel htmlFor={maxId}>{labels.maxHours}</FieldLabel>
-          <Input id={maxId} value={task.maxHours} inputMode="decimal" required aria-invalid={Boolean(errors[maxId])}
-            aria-describedby={errors[maxId] ? `${maxId}-error` : undefined}
-            onChange={(event) => actions.updateTask(categoryId, task.id, { maxHours: event.target.value })} />
-          {errors[maxId] && <FieldError id={`${maxId}-error`}>{errors[maxId]}</FieldError>}
-        </Field>
+        {!fixedHours && (
+          <Field data-invalid={Boolean(errors[maxId])}>
+            <FieldLabel htmlFor={maxId}>{labels.maxHours}</FieldLabel>
+            <Input id={maxId} value={task.maxHours} inputMode="decimal" required aria-invalid={Boolean(errors[maxId])}
+              aria-describedby={errors[maxId] ? `${maxId}-error` : undefined}
+              onChange={(event) => actions.updateTask(categoryId, task.id, { maxHours: event.target.value })} />
+            {errors[maxId] && <FieldError id={`${maxId}-error`}>{errors[maxId]}</FieldError>}
+          </Field>
+        )}
       </div>
-      {validRange && (
+      {showCost && (
         <p className="mt-4 text-right text-sm text-muted-foreground">
-          {formatMoney(min * rate, draft, locale)} – {formatMoney(max * rate, draft, locale)}
+          {formatEstimateCost(min * rate, max * rate, draft, locale)}
         </p>
       )}
     </div>
