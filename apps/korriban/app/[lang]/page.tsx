@@ -24,9 +24,9 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
         <CardContent>
           <CardDescription>{dictionary.home.description}</CardDescription>
         </CardContent>
-        <CardFooter className="gap-1 justify-center">
-          <Link href="#" className={cn(buttonVariants({size: 'sm', variant: 'secondary'}), 'w-1/2') }>{dictionary.home.import}</Link>
-          <Link href={`/${lang}/generate`} className={cn(buttonVariants({size: 'sm'}), 'w-1/2  ') }>{dictionary.home.generate}</Link>
+        <CardFooter className="gap-1 justify-center flex-col md:flex-row">
+          <Link href="#" className={cn(buttonVariants({size: 'lg', variant: 'secondary'}), 'w-full',  'md:w-1/2') }>{dictionary.home.import}</Link>
+          <Link href={`/${lang}/generate`} className={cn(buttonVariants({size: 'lg'}), 'w-full', 'md:w-1/2  ') }>{dictionary.home.generate}</Link>
         </CardFooter>
       </Card>
     </main>
