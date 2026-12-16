@@ -12,7 +12,7 @@ export function EstimatePdfCategory({ category, draft, locale, labels }: {
   locale: Locale;
   labels: Dictionary["generator"];
 }) {
-  const totals = calculateCategoryTotals(category, draft.hourlyRate);
+  const totals = calculateCategoryTotals(category, draft);
   const rate = parseNonNegativeDecimal(category.hourlyRate.trim() || draft.hourlyRate);
   if (!totals || rate === null) return null;
 

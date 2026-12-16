@@ -14,6 +14,9 @@ export type Dictionary = {
     intro: string;
     applicationTitle: string;
     applicationDescription: string;
+    estimateType: string;
+    rangeEstimate: string;
+    fixedEstimate: string;
     currency: string;
     defaultRate: string;
     category: string;
@@ -27,6 +30,7 @@ export type Dictionary = {
     taskDescription: string;
     minHours: string;
     maxHours: string;
+    fixedHours: string;
     addCategory: string;
     addTask: string;
     insertTaskAfter: string;
@@ -36,6 +40,7 @@ export type Dictionary = {
     moveDown: string;
     summary: string;
     categorySubtotal: string;
+    hour: string;
     hours: string;
     preview: string;
     backToEditor: string;

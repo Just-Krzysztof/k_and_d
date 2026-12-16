@@ -36,6 +36,11 @@ export function EstimatePdfDocument({ draft, locale, labels, logoSrc = "/logo.pn
           </View>
           <Image src={logoSrc} style={pdfStyles.logo} />
         </View>
+        {totals && (
+          <View style={pdfStyles.topSummary} wrap={false}>
+            <EstimatePdfTotals totals={totals} draft={draft} locale={locale} labels={labels} label={labels.summary} />
+          </View>
+        )}
         {draft.categories.map((category) => (
           <EstimatePdfCategory key={category.id} category={category} draft={draft} locale={locale} labels={labels} />
         ))}

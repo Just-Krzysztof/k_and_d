@@ -1,4 +1,4 @@
-import { parseNonNegativeDecimal, type EstimateDraft } from "@/lib/estimate-draft";
+import { parseNonNegativeDecimal, parseTaskHours, type EstimateDraft } from "@/lib/estimate-draft";
 import type { Dictionary } from "@/i18n/types";
 
 export type Errors = Record<string, string>;
@@ -23,11 +23,12 @@ export function validateDraft(draft: EstimateDraft, labels: Labels) {
     if (!category.tasks.length) categoryErrors[`category-${category.id}-tasks`] = labels.atLeastOneTask;
     for (const task of category.tasks) {
       if (!task.name.trim()) categoryErrors[`task-${task.id}-name`] = labels.taskRequired;
-      const min = parseNonNegativeDecimal(task.minHours);
-      const max = parseNonNegativeDecimal(task.maxHours);
+      const { min, max } = parseTaskHours(task, draft.estimateType);
       if (min === null) categoryErrors[`task-${task.id}-min`] = labels.numberInvalid;
-      if (max === null) categoryErrors[`task-${task.id}-max`] = labels.numberInvalid;
-      else if (min !== null && max < min) categoryErrors[`task-${task.id}-max`] = labels.maxBelowMin;
+      if (draft.estimateType === "range") {
+        if (max === null) categoryErrors[`task-${task.id}-max`] = labels.numberInvalid;
+        else if (min !== null && max < min) categoryErrors[`task-${task.id}-max`] = labels.maxBelowMin;
+      }
     }
     if (Object.keys(categoryErrors).length) {
       invalidCategoryIds.push(category.id);

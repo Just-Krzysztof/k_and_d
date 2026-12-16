@@ -6,9 +6,9 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/types";
-import { calculateCategoryTotals, calculateEstimateTotals, parseNonNegativeDecimal, type EstimateDraft } from "@/lib/estimate-draft";
-import { formatHours, formatMoney } from "./estimate-format";
-import { EstimateTotalsView } from "./estimate-totals";
+import { calculateCategoryTotals, calculateEstimateTotals, parseNonNegativeDecimal, parseTaskHours, type EstimateDraft } from "@/lib/estimate-draft";
+import { formatEstimateCost, formatEstimateHours } from "./estimate-format";
+import { EstimateSummary, EstimateTotalsView } from "./estimate-totals";
 
 type Labels = Dictionary["generator"];
 
@@ -34,16 +34,18 @@ export function EstimatePreview({ draft, locale, labels, onBack }: {
         </div>
       </div>
       <p className="whitespace-pre-wrap text-muted-foreground">{draft.description.trim() || labels.noDescription}</p>
+      <EstimateSummary totals={total} draft={draft} locale={locale} labels={labels} />
       {draft.categories.map((category) => {
-        const categoryTotal = calculateCategoryTotals(category, draft.hourlyRate);
+        const categoryTotal = calculateCategoryTotals(category, draft);
         const rate = parseNonNegativeDecimal(category.hourlyRate.trim() || draft.hourlyRate) ?? 0;
         return (
           <Card key={category.id}>
             <CardHeader><CardTitle>{category.name.trim()}</CardTitle></CardHeader>
             <CardContent className="flex flex-col gap-4">
               {category.tasks.map((task, index) => {
-                const min = parseNonNegativeDecimal(task.minHours) ?? 0;
-                const max = parseNonNegativeDecimal(task.maxHours) ?? 0;
+                const { min, max } = parseTaskHours(task, draft.estimateType);
+                const from = min ?? 0;
+                const to = max ?? 0;
                 return (
                   <div key={task.id} className={cn("grid gap-2 sm:grid-cols-[minmax(0,1fr)_auto]", index < category.tasks.length - 1 && "border-b border-border pb-4")}>
                     <div>
@@ -51,8 +53,8 @@ export function EstimatePreview({ draft, locale, labels, onBack }: {
                       {task.description.trim() && <p className="whitespace-pre-wrap text-sm text-muted-foreground">{task.description.trim()}</p>}
                     </div>
                     <div className="text-sm sm:text-right">
-                      <p>{formatHours(min, locale)}–{formatHours(max, locale)} {labels.hours}</p>
-                      <p className="font-medium">{formatMoney(min * rate, draft, locale)} – {formatMoney(max * rate, draft, locale)}</p>
+                      <p>{formatEstimateHours(from, to, draft, locale, labels)}</p>
+                      <p className="font-medium">{formatEstimateCost(from * rate, to * rate, draft, locale)}</p>
                     </div>
                   </div>
                 );
@@ -65,10 +67,7 @@ export function EstimatePreview({ draft, locale, labels, onBack }: {
           </Card>
         );
       })}
-      <Card>
-        <CardHeader><CardTitle>{labels.summary}</CardTitle></CardHeader>
-        <CardContent><EstimateTotalsView totals={total} draft={draft} locale={locale} labels={labels} /></CardContent>
-      </Card>
+      <EstimateSummary totals={total} draft={draft} locale={locale} labels={labels} />
     </div>
   );
 }

@@ -6,7 +6,7 @@ import { Input } from "@/components/ui/input";
 import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/types";
 import { calculateCategoryTotals, type EstimateCategory, type EstimateDraft } from "@/lib/estimate-draft";
-import { formatMoney } from "./estimate-format";
+import { formatEstimateCost } from "./estimate-format";
 import { EstimateTaskFields } from "./estimate-task-fields";
 import { EstimateTotalsView } from "./estimate-totals";
 import type { Errors } from "./estimate-validation";
@@ -27,7 +27,7 @@ export function EstimateCategoryFields({ category, index, count, draft, locale, 
   const panelId = `category-${category.id}-panel`;
   const subtotalId = `category-${category.id}-subtotal`;
   const title = category.name.trim() || `${labels.category} ${index + 1}`;
-  const totals = calculateCategoryTotals(category, draft.hourlyRate);
+  const totals = calculateCategoryTotals(category, draft);
   const showSubtotal = !expanded && totals !== null && category.tasks.length > 0;
 
   return (
@@ -44,7 +44,7 @@ export function EstimateCategoryFields({ category, index, count, draft, locale, 
           {showSubtotal && (
             <p id={subtotalId} className="max-w-[70%] shrink-0 text-right text-sm text-muted-foreground wrap-anywhere tabular-nums">
               <span className="sr-only">{labels.categorySubtotal}{" "}</span>
-              {formatMoney(totals.minCost, draft, locale)} – {formatMoney(totals.maxCost, draft, locale)}
+              {formatEstimateCost(totals.minCost, totals.maxCost, draft, locale)}
             </p>
           )}
         </CardTitle>

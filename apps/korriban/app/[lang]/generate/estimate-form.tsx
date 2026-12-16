@@ -4,7 +4,6 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { Plus } from "lucide-react";
 import { Button, buttonVariants } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { FieldError } from "@/components/ui/field";
 import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/types";
@@ -15,7 +14,7 @@ import { EstimateCategoryFields } from "./estimate-category-fields";
 import { EstimateCategoryIndicator } from "./estimate-category-indicator";
 import { EstimateDetailsFields } from "./estimate-details-fields";
 import { EstimatePreview } from "./estimate-preview";
-import { EstimateTotalsView } from "./estimate-totals";
+import { EstimateSummary } from "./estimate-totals";
 import { validateDraft, type Errors } from "./estimate-validation";
 import { useEstimateEditor } from "./use-estimate-editor";
 
@@ -77,6 +76,7 @@ export function EstimateForm({ locale, labels }: { locale: Locale; labels: Label
   if (!ready) return <p className="text-sm text-muted-foreground" aria-live="polite">…</p>;
   if (preview) return <EstimatePreview draft={draft} locale={locale} labels={labels} onBack={() => setPreview(false)} />;
 
+  const totals = calculateEstimateTotals(draft);
   const navigationActions = (
     <div className="flex flex-wrap gap-2">
       <Link href={`/${locale}`} className={cn(buttonVariants({ variant: "outline" }))}>{labels.backHome}</Link>
@@ -89,6 +89,7 @@ export function EstimateForm({ locale, labels }: { locale: Locale; labels: Label
       <form ref={formRef} onSubmit={handlePreview} noValidate className="flex flex-col gap-6">
         <div className="flex justify-end">{navigationActions}</div>
         <EstimateDetailsFields draft={draft} labels={labels} errors={errors} changeDraft={actions.changeDraft} />
+        <EstimateSummary totals={totals} draft={draft} locale={locale} labels={labels} />
 
         {draft.categories.map((category, index) => (
           <EstimateCategoryFields key={category.id} category={category} index={index} count={draft.categories.length}
@@ -102,10 +103,7 @@ export function EstimateForm({ locale, labels }: { locale: Locale; labels: Label
           <Plus />{labels.addCategory}
         </Button>
 
-        <Card>
-          <CardHeader><CardTitle>{labels.summary}</CardTitle></CardHeader>
-          <CardContent><EstimateTotalsView totals={calculateEstimateTotals(draft)} draft={draft} locale={locale} labels={labels} /></CardContent>
-        </Card>
+        <EstimateSummary totals={totals} draft={draft} locale={locale} labels={labels} />
         <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
           <div className="text-sm text-muted-foreground" role="status">
             {storageError ? <FieldError>{labels.storageError}</FieldError> : labels.savedLocally}
