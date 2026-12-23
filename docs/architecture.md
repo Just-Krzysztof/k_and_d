@@ -16,6 +16,7 @@ testability, isolated changes and predictable delivery by humans and agents.
 | --- | --- | --- |
 | `apps/web` | Public brewStudio marketing site | Next.js 16.2.12, React 19.2.4, Tailwind 4, Framer Motion |
 | `apps/korriban` | Create estimates, edit local drafts, preview and export PDF | Next.js 16.4.3, React 19.3.0, Tailwind 4, shadcn/Base UI, Zustand, Zod, react-pdf |
+| `apps/korelia` | CRM application foundation | Next.js 16.5.3, React 19.3.0, Tailwind 4, daisyUI 5 |
 | Workspace | Installation and orchestration | pnpm 10.33.2, TypeScript strict, ESLint |
 
 Package manifests and the lockfile are authoritative for versions; the table
@@ -26,12 +27,13 @@ the active estimate flow. The deployment provider is not specified here.
 flowchart LR
   Visitor --> Web["brewStudio / web"]
   Estimator --> K["Korriban"]
+  CrmUser["CRM user"] --> Korelia["Korelia"]
   K --> Browser[("Browser localStorage")]
   K --> PDF["Client-generated PDF"]
   K -. "Future, separately approved" .-> Supabase[("Supabase")]
 ```
 
-There is no required runtime connection between the two applications.
+Each application runs independently.
 
 ## 2. Current code map
 
@@ -77,6 +79,12 @@ validation is mixed, store is coupled to persistence, and invalid/duplicate
 IDs can enter through persisted input. No Korriban automated test suite or
 tracked CI workflow exists at baseline.
 
+### korelia
+
+The Next.js App Router lives in `apps/korelia/src/app/`. The initial Polish
+home route is static. The root layout loads Tailwind CSS and daisyUI through
+the app's PostCSS configuration.
+
 ## 3. Target repository structure
 
 ```text
@@ -84,6 +92,7 @@ k_and_d/
   apps/
     web/
     korriban/
+    korelia/
   docs/
     architecture.md
     engineering-standards.md
@@ -98,8 +107,8 @@ k_and_d/
 
 Add `packages/*` to the workspace configuration only when introducing actual
 shared packages. Shared tooling configuration is a likely first candidate.
-Shared UI requires demonstrated shared design and compatibility between React
-versions; do not create it merely because there are two apps.
+Shared UI requires a demonstrated design need across applications and
+compatibility between React versions.
 
 Apps may consume shared packages through explicit exports, but must never
 import other applications' internal source. Shared packages must not import

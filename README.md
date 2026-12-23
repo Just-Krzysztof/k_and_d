@@ -1,11 +1,12 @@
 # k_and_d monorepo
 
-This repository contains two independent Next.js applications managed by a pnpm workspace:
+This pnpm workspace contains three independent Next.js applications.
 
 | Application | Directory | Development URL |
 | --- | --- | --- |
 | Studio website | `apps/web` | http://localhost:3000 |
 | Korriban | `apps/korriban` | http://localhost:3001 |
+| Korelia CRM | `apps/korelia` | http://localhost:3002 |
 
 ## Setup
 
@@ -15,12 +16,13 @@ Use Node.js 22 and pnpm 10.33.2 (the version declared in `package.json`). Instal
 corepack pnpm install --frozen-lockfile
 ```
 
-Run both apps, or one app at a time:
+Run all applications together or start one individually.
 
 ```bash
 corepack pnpm dev
 corepack pnpm dev:web
 corepack pnpm dev:korriban
+corepack pnpm dev:korelia
 ```
 
 Run checks from the root:
@@ -43,7 +45,7 @@ See the READMEs in each application for application-specific details.
 - [Engineering standards and definition of done](docs/engineering-standards.md)
 - [Architecture migration plan](docs/migration-plan.md)
 - [Architecture Decision Records](docs/adr/README.md)
-- [Workspace agent instructions](AGENTS.md), plus [web](apps/web/AGENTS.md) and [Korriban](apps/korriban/AGENTS.md) instructions.
+- Agent instructions for the [workspace](AGENTS.md), [web](apps/web/AGENTS.md), [Korriban](apps/korriban/AGENTS.md), and [Korelia](apps/korelia/AGENTS.md).
 
 The target architecture is a direction for incremental changes, not a claim
 that every module or quality gate has already been implemented.

@@ -6,6 +6,7 @@
     "dev": "corepack pnpm -r --parallel --stream dev",
     "dev:web": "corepack pnpm --filter web dev",
     "dev:korriban": "corepack pnpm --filter korriban dev",
+    "dev:korelia": "corepack pnpm --filter korelia dev",
     "build": "corepack pnpm -r build",
     "lint": "corepack pnpm -r lint",
     "test": "corepack pnpm --filter web test",
