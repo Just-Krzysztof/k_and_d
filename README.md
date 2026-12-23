@@ -36,3 +36,14 @@ The web integration test needs a production server on port 3011. Start it with `
 Keep application environment files in their application directories, for example `apps/korriban/.env.local`. They are ignored by Git.
 
 See the READMEs in each application for application-specific details.
+
+## Engineering documentation
+
+- [Architecture — current implementation and target boundaries](docs/architecture.md)
+- [Engineering standards and definition of done](docs/engineering-standards.md)
+- [Architecture migration plan](docs/migration-plan.md)
+- [Architecture Decision Records](docs/adr/README.md)
+- [Workspace agent instructions](AGENTS.md), plus [web](apps/web/AGENTS.md) and [Korriban](apps/korriban/AGENTS.md) instructions.
+
+The target architecture is a direction for incremental changes, not a claim
+that every module or quality gate has already been implemented.
