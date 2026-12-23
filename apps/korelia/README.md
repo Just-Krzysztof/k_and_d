@@ -7,6 +7,8 @@ and requires no environment variables.
 Run Korelia from the workspace root with `corepack pnpm dev:korelia` and open
 [localhost:3002](http://localhost:3002).
 
+See the [product roadmap](roadmap.md) for the proposed CRM phases.
+
 ## Checks
 
 ```sh
